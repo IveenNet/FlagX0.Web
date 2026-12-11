@@ -86,22 +86,24 @@ else
     app.UseHsts();
 }
 
-// Método para crear un usuario de prueba
-async Task CreateTestUser(IServiceProvider serviceProvider)
+// Crea un usuario de prueba SOLO en desarrollo y solo si está configurado
+// (dotnet user-secrets set "SeedUser:Email" ... / "SeedUser:Password" ...).
+async Task CreateTestUser(IServiceProvider serviceProvider, IConfiguration configuration)
 {
-    var userManager = serviceProvider.GetRequiredService<UserManager<IdentityUser>>();
-    var user = new IdentityUser { UserName = "testuser@example.com", Email = "testuser@example.com" };
-    var result = await userManager.CreateAsync(user, "Test@1234");
+    var email = configuration["SeedUser:Email"];
+    var password = configuration["SeedUser:Password"];
+    if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+        return;
 
-    if (result.Succeeded)
+    var userManager = serviceProvider.GetRequiredService<UserManager<IdentityUser>>();
+    if (await userManager.FindByEmailAsync(email) is not null)
+        return;
+
+    var user = new IdentityUser { UserName = email, Email = email };
+    var result = await userManager.CreateAsync(user, password);
+
+    if (!result.Succeeded)
     {
-        // Opcionalmente confirmar el correo del usuario si se requiere confirmación
-        // var token = await userManager.GenerateEmailConfirmationTokenAsync(user);
-        // await userManager.ConfirmEmailAsync(user, token);
-    }
-    else
-    {
-        // Manejar errores
         foreach (var error in result.Errors)
         {
             Console.WriteLine(error.Description);
@@ -115,8 +117,11 @@ using (var scope = app.Services.CreateScope())
     var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     context.Database.Migrate();
 
-    // Crear un usuario de prueba
-    await CreateTestUser(scope.ServiceProvider);
+    // Crear un usuario de prueba (solo en desarrollo)
+    if (app.Environment.IsDevelopment())
+    {
+        await CreateTestUser(scope.ServiceProvider, app.Configuration);
+    }
 }
 
 app.UseHttpsRedirection();

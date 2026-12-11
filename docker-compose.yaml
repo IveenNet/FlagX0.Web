@@ -1,4 +1,4 @@
-﻿version: "3.8"
+version: "3.8"
 services:
   mysql-flagx0:
     container_name: mysql-flagx0  # Aquí estaba mal indentado
@@ -7,4 +7,4 @@ services:
       - "4306:3306"
     environment:
       - MYSQL_DATABASE=flagdb  # Corregido de MYSQL_DATABALSE a MYSQL_DATABASE
-      - MYSQL_ROOT_PASSWORD=pass
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:?Define MYSQL_ROOT_PASSWORD en el archivo .env}

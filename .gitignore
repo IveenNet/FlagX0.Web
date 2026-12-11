@@ -22,3 +22,6 @@ bld/
 [Ll]og/
 [Ll]ogs/
 [Ll]astBuildState/
+
+# Variables de entorno de docker-compose
+.env

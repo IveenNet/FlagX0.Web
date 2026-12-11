@@ -1,8 +1,12 @@
 # For more info on HTTP files go to https://aka.ms/vs/httpfile
+# Rellena estas variables con el usuario de prueba que configures en user-secrets.
+@email = tu-usuario@example.com
+@password = tu-contraseña
+
 POST https://localhost:7066/account/login
 Content-Type: application/json
 
 {
-  "email": "testuser@example.com",
-  "password": "Test@1234"
+  "email": "{{email}}",
+  "password": "{{password}}"
 }

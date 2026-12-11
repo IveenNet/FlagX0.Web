@@ -1,53 +1,67 @@
+# FlagX0: gestor de feature flags
 
-# Proyecto de Ejemplo de un Flag Web
+Aplicación web en **ASP.NET Core (.NET 8)** para gestionar **feature flags**, es decir, interruptores que activan o desactivan funcionalidades de una aplicación sin volver a desplegarla. Cada usuario gestiona sus propios flags desde una interfaz web, y otras aplicaciones pueden consultarlos a través de una API REST.
 
-Este es un proyecto de ejemplo para una aplicación web de banderas (flag web). Es un proyecto de prueba y la distribución es gratuita.
+## Funcionalidades
 
-## Descripción
+- **CRUD de flags** desde la interfaz MVC: crear, listar con paginación, editar y borrar (borrado lógico).
+- **API REST** (`/api/v1/flags/{flagName}`) para consultar el valor de un flag desde otras aplicaciones.
+- **Autenticación con ASP.NET Core Identity**: interfaz web y endpoints de Identity API (`/account/login`, `/account/register`…).
+- Cada flag pertenece a un usuario, así que nadie ve ni modifica los flags de otro.
+- Documentación de la API con **Swagger** en desarrollo.
 
-Este proyecto ha sido creado para demostrar cómo construir una aplicación web en .NET 8. La aplicación muestra diferentes banderas y proporciona información sobre ellas.
+## Arquitectura
 
-## Instalación
+El proyecto está organizado por capas, siguiendo ideas de Clean Architecture:
 
-1. **Clonar el repositorio**:
+```
+Core/            # Entidades e interfaces (repositorios, Unit of Work)
+Application/     # Casos de uso (crear, obtener, paginar, actualizar, borrar) y DTOs
+Infrastructure/  # EF Core: DbContext, repositorios, migraciones
+Transversal/     # Respuestas genéricas, paginación, errores
+Controllers/     # Controladores MVC
+APIs/            # Controladores de la API REST
+```
+
+- Patrón **Repositorio + Unit of Work**.
+- **Railway Oriented Programming** (Netmentor.ROP) para encadenar operaciones y gestionar errores sin excepciones.
+- **AutoMapper** para mapear entidades a DTOs.
+
+## Tecnologías
+
+`.NET 8` · `ASP.NET Core MVC` · `Entity Framework Core` · `MySQL` · `ASP.NET Core Identity` · `Swagger` · `Docker`
+
+## Puesta en marcha
+
+1. **Clona el repositorio:**
    ```bash
-   git clone https://github.com/usuario/proyecto-flag-web.git
-   cd proyecto-flag-web
+   git clone https://github.com/IveenNet/FlagX0.Web.git
+   cd FlagX0.Web
    ```
 
-2. **Restaurar dependencias**:
+2. **Levanta MySQL con Docker.** Copia `.env.example` como `.env`, pon una contraseña y ejecuta:
    ```bash
-   dotnet restore
+   docker compose up -d
    ```
 
-3. **Construir el proyecto**:
+3. **Configura la cadena de conexión con user-secrets** (así la contraseña no se sube al repo):
    ```bash
-   dotnet build
+   dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=127.0.0.1;Port=4306;Database=flagdb;User=root;Password=TU_CONTRASEÑA;"
    ```
 
-4. **Ejecutar el proyecto**:
+4. **(Opcional) Crea un usuario de prueba**, que solo se genera en entorno de desarrollo:
+   ```bash
+   dotnet user-secrets set "SeedUser:Email" "tu-usuario@example.com"
+   dotnet user-secrets set "SeedUser:Password" "UnaContraseña123"
+   ```
+
+5. **Ejecuta la aplicación.** Las migraciones se aplican automáticamente al arrancar:
    ```bash
    dotnet run
    ```
 
-## Uso
-
-Después de ejecutar el proyecto, abre tu navegador y ve a `http://localhost:5000` para ver la aplicación en acción.
-
-## Contribución
-
-Las contribuciones son bienvenidas. Por favor, sigue estos pasos para contribuir:
-
-1. Haz un fork del repositorio.
-2. Crea una rama con tu nueva característica (`git checkout -b feature/nueva-caracteristica`).
-3. Haz commit de tus cambios (`git commit -am 'Añadir nueva característica'`).
-4. Sube tus cambios (`git push origin feature/nueva-caracteristica`).
-5. Crea un Pull Request.
-
-## Licencia
-
-Este proyecto es de prueba y la distribución es gratuita.
+La URL aparece en la consola. Swagger está en `/swagger`.
 
 ## Autor
 
-**Iván David Medina Vallez**
+**Iván David Medina Vallez**: [GitHub](https://github.com/IveenNet) · [LinkedIn](https://www.linkedin.com/in/ivan-david-medina-vallez-656779154)
